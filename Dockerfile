@@ -1,0 +1,11 @@
+FROM maven:3.9.6-eclipse-temurin-17 as Installer
+WORKDIR /app
+COPY complete/pom.xml .
+RUN mvn dependency:go-offline -B
+COPY complete/ .
+RUN mvn clean install -DskipTests
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=Installer /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
